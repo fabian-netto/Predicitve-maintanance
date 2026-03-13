@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Predictive Maintenance System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 40px auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        h2{text-align:center; margin-bottom:40px;}
+        h3{margin-top:40px; margin-bottom:20px; border-bottom:2px solid rgba(255,255,255,0.3); padding-bottom:8px;}
+        .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:25px;}
+        .form-group{display:flex; flex-direction:column; gap:8px;}
+        label{font-size:14px; font-weight:500;}
+        input, select{padding:12px; border-radius:10px; border:none; outline:none; font-size:14px;}
+        .btn{display:block; width:220px; margin:50px auto 20px auto; padding:14px; font-size:16px; border-radius:30px; border:none; cursor:pointer; background:linear-gradient(45deg,#ff416c,#ff4b2b); color:white; transition:0.3s ease;}
+        .btn:hover{transform:scale(1.05); box-shadow:0 5px 15px rgba(0,0,0,0.4);}
+        .result{text-align:center; padding:25px; border-radius:15px; margin-top:25px; font-size:18px;}
+        .success{background-color:rgba(0,255,0,0.2);}
+        .danger{background-color:rgba(255,0,0,0.2);}
+        .cost{background-color:rgba(255,215,0,0.2);}
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>⚙ Predictive Maintenance System</h2>
+
+    <form action="/" method="post">
+
+        <!-- Sensor Inputs -->
+        <h3>🔹 Sensor Inputs</h3>
+        <div class="grid">
+            <div class="form-group"><label>Air Temperature</label><input type="number" step="any" name="air_temperature" required></div>
+            <div class="form-group"><label>Process Temperature</label><input type="number" step="any" name="process_temperature" required></div>
+            <div class="form-group"><label>Rotational Speed</label><input type="number" step="any" name="rotational_speed" required></div>
+            <div class="form-group"><label>Torque</label><input type="number" step="any" name="torque" required></div>
+            <div class="form-group"><label>Tool Wear</label><input type="number" step="any" name="tool_wear" required></div>
+            <div class="form-group"><label>Voltage</label><input type="number" step="any" name="voltage" required></div>
+            <div class="form-group"><label>Current</label><input type="number" step="any" name="current" required></div>
+            <div class="form-group"><label>Vibration Level</label><input type="number" step="any" name="vibration_level" required></div>
+            <div class="form-group"><label>Pressure</label><input type="number" step="any" name="pressure" required></div>
+        </div>
+
+        <!-- Machine Configuration -->
+        <h3>🔹 Machine Configuration</h3>
+        <div class="grid">
+            <div class="form-group"><label>Location Plant B</label><select name="location_Plant_B"><option value="0">No</option><option value="1">Yes</option></select></div>
+            <div class="form-group"><label>Location Plant C</label><select name="location_Plant_C"><option value="0">No</option><option value="1">Yes</option></select></div>
+            <div class="form-group"><label>Location Plant D</label><select name="location_Plant_D"><option value="0">No</option><option value="1">Yes</option></select></div>
+            <div class="form-group"><label>Machine Type B</label><select name="machine_type_Type_B"><option value="0">No</option><option value="1">Yes</option></select></div>
+            <div class="form-group"><label>Machine Type C</label><select name="machine_type_Type_C"><option value="0">No</option><option value="1">Yes</option></select></div>
+            <div class="form-group"><label>Shift Morning</label><select name="shift_Morning"><option value="0">No</option><option value="1">Yes</option></select></div>
+            <div class="form-group"><label>Shift Night</label><select name="shift_Night"><option value="0">No</option><option value="1">Yes</option></select></div>
+            <div class="form-group"><label>Maintenance Level Low</label><select name="maintenance_level_Low"><option value="0">No</option><option value="1">Yes</option></select></div>
+            <div class="form-group"><label>Maintenance Level Medium</label><select name="maintenance_level_Medium"><option value="0">No</option><option value="1">Yes</option></select></div>
+        </div>
+
+        <!-- Maintenance Factors -->
+        <h3>🔹 Maintenance Factors (Only if Failure)</h3>
+        <div class="grid" id="maintenance_fields" style="display:none;">
+            <div class="form-group"><label>Parts Replacement Cost</label><input type="number" step="any" name="parts_replacement_cost"></div>
+            <div class="form-group"><label>Labor Hours</label><input type="number" step="any" name="labor_hours"></div>
+            <div class="form-group"><label>Downtime Hours</label><input type="number" step="any" name="downtime_hours"></div>
+            <div class="form-group"><label>Failure Severity Score</label><input type="number" step="any" name="failure_severity_score"></div>
+        </div>
+
+        <button class="btn" type="submit">🚀 Predict</button>
+    </form>
+
+    <!-- Error -->
+    {% if error %}
+        <div class="result danger">⚠ Error: {{ error }}</div>
+    {% endif %}
+
+    <!-- Results -->
+    {% if failure_prediction is not none %}
+        {% if failure_prediction == 1 %}
+            <div class="result danger">❌ Machine Failure Predicted</div>
+            {% if maintenance_submitted and maintenance_cost_prediction is not none %}
+                <div class="result cost">💰 Estimated Maintenance Cost: ₹ {{ maintenance_cost_prediction }}</div>
+            {% endif %}
+            <script>
+                document.getElementById("maintenance_fields").style.display = "grid";
+            </script>
+        {% elif failure_prediction == 0 %}
+            <div class="result success">✅ Machine is Healthy</div>
+        {% endif %}
+    {% endif %}
+
+</div>
+
+</body>
+</html>
